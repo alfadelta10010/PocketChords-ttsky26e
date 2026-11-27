@@ -1,8 +1,15 @@
 ![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/test/badge.svg) ![](../../workflows/fpga/badge.svg)
 
-# Tiny Tapeout Verilog Project Template
+# PocketChords: SNES chord arpeggiator on a Tiny Tapeout micro tile
 
-- [Read the documentation for project](docs/info.md)
+A chord arpeggiator in a quarter tile (TTSKY26e micro tile): two DIP switches pick a chord
+(major, minor, dominant 7th, sus4), a SNES pad on the Gamepad Pmod picks the root (C3..B6,
+D-pad) and the tempo (L/R shoulders), and the chip plays the chord tones as a square wave on
+`uo[7]` (TT Audio Pmod pin).
+
+- [Datasheet / how to use](docs/info.md)
+- RTL: [src/project.v](src/project.v), constraints: [src/project.sdc](src/project.sdc)
+- Tests: [test/test.py](test/test.py) (cocotb, RTL and gate level)
 
 ## What is Tiny Tapeout?
 
