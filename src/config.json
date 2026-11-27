@@ -13,15 +13,28 @@
 
   "//": "PL_TARGET_DENSITY_PCT - You can increase this if Global Placement fails with error GPL-0302.",
   "//": "Users have reported that values up to 80 worked well for them.",
-  "PL_TARGET_DENSITY_PCT": 60,
+  "//": "Micro tile: 2999 um2 of core, of which taps and row ends take 175. Settings below follow",
+  "//": "github.com/kdp1965/ttsky26e-um-pettit-micro (routed clean at 85% utilization).",
+  "PL_TARGET_DENSITY_PCT": 88,
+
+  "//": "The PDK's no_synth list bans every drive-strength-1 gate and dfxtp_1; this copy (open_pdks 8afc834)",
+  "//": "allows them, which saves about a third of the area on this tile. The resizer still upsizes where needed.",
+  "SYNTH_EXCLUDED_CELL_FILE": "dir::no_synth.cells",
 
   "//": "CLOCK_PERIOD - Increase this in case you are getting setup time violations.",
-  "//": "The value is in nanoseconds, so 20ns == 50MHz.",
-  "CLOCK_PERIOD": 20,
+  "//": "The value is in nanoseconds, so 20ns == 50MHz. The design runs at 971 kHz; 50 ns leaves wide margin.",
+  "CLOCK_PERIOD": 50,
 
   "//": "Hold slack margin - Increase them in case you are getting hold violations.",
-  "PL_RESIZER_HOLD_SLACK_MARGIN": 0.1,
-  "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.05,
+  "//": "Lower than the template's 0.1 / 0.05: LibreLane already adds 0.25 ns of clock uncertainty (pettit run t5).",
+  "PL_RESIZER_HOLD_SLACK_MARGIN": 0.04,
+  "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.03,
+
+  "//": "One clock-tree cluster and small buffers for ~50 flops in 65 um.",
+  "CTS_SINK_CLUSTERING_SIZE": 64,
+  "CTS_SINK_CLUSTERING_MAX_DIAMETER": 120,
+  "CTS_ROOT_BUFFER": "sky130_fd_sc_hd__clkbuf_4",
+  "CTS_CLK_BUFFERS": ["sky130_fd_sc_hd__clkbuf_2", "sky130_fd_sc_hd__clkbuf_4"],
 
   "//": "RUN_LINTER, LINTER_INCLUDE_PDK_MODELS - Disabling the linter is not recommended!",
   "RUN_LINTER": 1,
