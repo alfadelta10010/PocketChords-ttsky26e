@@ -7,7 +7,7 @@
  * Two DIP switches pick the chord, the SNES D-pad (TT Gamepad Pmod) picks
  * the root note and octave, the L/R shoulder buttons set the tempo. A 4-step
  * sequencer plays the chord tones as a square wave on uo_out[7] (TT Audio
- * Pmod pin).
+ * Pmod pin); the 7-segment display shows the letter of the sounding note.
  *
  * Clock: 971 kHz nominal (info.yaml clock_hz). Every pitch and time below
  * scales with the clock.
@@ -24,8 +24,10 @@
  * both down (an unplugged pad sends all ones) never acts.
  *
  * Outputs:
+ *   uo[6:0] 7-segment a..g (active high): C d E F G A b. A sharp shows its
+ *           natural letter and flickers: dark for ticks 2-3 of every 4 of
+ *           its step (about 15 Hz).
  *   uo[7]   audio, 50 % square wave (cut the DP trace on the demo board).
- *   uo[6:0] 0. (Note letters on the 7-segment display did not fit the tile.)
  */
 
 `default_nettype none
@@ -242,7 +244,32 @@ module tt_um_alfadelta10010_pocketchords (
       end
     end
 
-  assign uo_out = {audio, 7'b0000000};
+  // ---------------------------------------------------------------------------
+  // Display: note letter, segments {g,f,e,d,c,b,a}: C d E F G A b. tb[15]
+  // is bit 1 of the ticks into the step, so a sharp is lit for ticks 0-1,
+  // dark for 2-3, and so on: a flicker at every tempo.
+  // ---------------------------------------------------------------------------
+  reg [6:0] seg;
+  reg       sharp;
+  always @(*) begin
+    sharp = 1'b0;
+    case (note)
+      4'd0:    seg = 7'b0111001;                          // C
+      4'd1:    begin seg = 7'b0111001; sharp = 1'b1; end  // C#
+      4'd2:    seg = 7'b1011110;                          // d
+      4'd3:    begin seg = 7'b1011110; sharp = 1'b1; end  // d#
+      4'd4:    seg = 7'b1111001;                          // E
+      4'd5:    seg = 7'b1110001;                          // F
+      4'd6:    begin seg = 7'b1110001; sharp = 1'b1; end  // F#
+      4'd7:    seg = 7'b0111101;                          // G
+      4'd8:    begin seg = 7'b0111101; sharp = 1'b1; end  // G#
+      4'd9:    seg = 7'b1110111;                          // A
+      4'd10:   begin seg = 7'b1110111; sharp = 1'b1; end  // A#
+      default: seg = 7'b1111100;                          // b
+    endcase
+  end
+
+  assign uo_out = {audio, (sharp & tb[15]) ? 7'b0000000 : seg};
 
   wire _unused = &{ui_in[7], ui_in[3:2], gsh[3:2], nsum[4], cy[19], 1'b0};
 
