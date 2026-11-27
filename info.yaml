@@ -3,7 +3,7 @@ project:
   title:        "PocketChords: SNES chord arpeggiator"      # Project title
   author:       "Abhiram Dasika"      # Your name
   discord:      ""      # Your discord username, for communication and automatically assigning you a Tapeout role (optional)
-  description:  "Chord arpeggiator: DIPs pick the chord, a SNES pad picks root, octave and tempo; square-wave audio out"      # One line description of what your project does
+  description:  "Chord arpeggiator: DIPs pick the chord, a SNES pad picks root, octave and tempo; square-wave audio, note letter on the 7-segment"      # One line description of what your project does
   language:     "Verilog" # other examples include SystemVerilog, Amaranth, VHDL, etc
   clock_hz:     971000  # Clock frequency in Hz (or 0 if not applicable)
 
@@ -33,13 +33,13 @@ pinout:
   ui[7]: ""
 
   # Outputs
-  uo[0]: ""
-  uo[1]: ""
-  uo[2]: ""
-  uo[3]: ""
-  uo[4]: ""
-  uo[5]: ""
-  uo[6]: ""
+  uo[0]: "SEG_A"
+  uo[1]: "SEG_B"
+  uo[2]: "SEG_C"
+  uo[3]: "SEG_D"
+  uo[4]: "SEG_E"
+  uo[5]: "SEG_F"
+  uo[6]: "SEG_G"
   uo[7]: "AUDIO"
 
   # Bidirectional pins
