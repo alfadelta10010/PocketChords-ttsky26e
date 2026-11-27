@@ -1,6 +1,6 @@
 ## How it works
 
-PocketChords is a chord arpeggiator in a micro tile. Two DIP switches pick a chord, and a SNES controller on the Tiny Tapeout Gamepad Pmod picks the root note, the octave and the tempo. The chip plays the chord's notes one after another as a square wave on `uo[7]`.
+PocketChords is a chord arpeggiator in a micro tile. Two DIP switches pick a chord, and a SNES controller on the Tiny Tapeout Gamepad Pmod picks the root note, the octave and the tempo. The chip plays the chord's notes one after another as a square wave on `uo[7]`, and the 7-segment display shows the letter of the note that is sounding.
 
 **Chords** (DIP switches `ui[1:0]`), four notes per pattern:
 
@@ -29,7 +29,7 @@ Each press acts once. Holding a button does not repeat, and no button acts again
 
 **Timing.** Everything scales with the clock. The design expects 971 kHz (`clock_hz`); a different clock shifts every pitch and the tempo together.
 
-The note letters on the 7-segment display were dropped because they did not fit the micro tile. `uo[6:0]` are always 0.
+**Display.** The display shows `C d E F G A b` on `uo[6:0]` (segments a to g, active high). A sharp shows its natural letter and flickers at about 15 Hz: it is lit for two tempo ticks, dark for two, in step with the note.
 
 ## How to test
 
@@ -43,4 +43,4 @@ The note letters on the 7-segment display were dropped because they did not fit 
 
 - Tiny Tapeout Gamepad Pmod with a SNES-compatible controller, on `ui[4]` (LATCH), `ui[5]` (CLOCK) and `ui[6]` (DATA).
 - TT Audio Pmod, or any amplifier or piezo, on `uo[7]`.
-- The demo board's DIP switches 1 and 2.
+- The demo board's 7-segment display (`uo[6:0]`) and its DIP switches 1 and 2.

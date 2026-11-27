@@ -5,7 +5,7 @@
 A chord arpeggiator in a quarter tile (TTSKY26e micro tile): two DIP switches pick a chord
 (major, minor, dominant 7th, sus4), a SNES pad on the Gamepad Pmod picks the root (C3..B6,
 D-pad) and the tempo (L/R shoulders), and the chip plays the chord tones as a square wave on
-`uo[7]` (TT Audio Pmod pin).
+`uo[7]` (TT Audio Pmod pin) while the 7-segment display shows the note letter.
 
 - [Datasheet / how to use](docs/info.md)
 - RTL: [src/project.v](src/project.v), constraints: [src/project.sdc](src/project.sdc)
