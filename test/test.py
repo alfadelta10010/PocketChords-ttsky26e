@@ -28,6 +28,16 @@ CHORDS = {  # DIP value -> semitones of steps 0..3
     3: [0, 5, 7, 12],  # sus4
 }
 TICK = 1 << 14  # clocks per tempo tick
+SHARP = [n.endswith("#") for n in NAMES]
+SEG = {  # 7-segment {g,f,e,d,c,b,a}
+    "C": 0b0111001,
+    "D": 0b1011110,
+    "E": 0b1111001,
+    "F": 0b1110001,
+    "G": 0b0111101,
+    "A": 0b1110111,
+    "B": 0b1111100,
+}
 
 # SNES report order (first bit on the wire first), 1 = pressed
 BUTTONS = ["B", "Y", "SELECT", "START", "UP", "DOWN", "LEFT", "RIGHT", "A", "X", "L", "R"]
@@ -45,6 +55,10 @@ def tone(root, root_oct, interval):
     """(note, noct) of root (0..11) in root_oct (0..3 = octave 3..6) + interval."""
     s = root + interval
     return s % 12, root_oct + s // 12
+
+
+def seg_of(note):
+    return SEG[NAMES[note][0]]
 
 
 def step_clocks(tempo):
@@ -178,16 +192,32 @@ class Bench:
             await self.press("L")
             self.tempo -= 1
 
+    def seg(self):
+        return int(self.dut.uo_out.value) & 0x7F
+
     async def check_pattern(self, t0, chord, steps=4):
-        """Check the pitch of `steps` steps of the pattern restarted at t0."""
+        """Check pitch and display of `steps` steps of the pattern restarted
+        at t0. The letter is lit in ticks 0-1 of a step; a sharp goes dark in
+        ticks 2-3 (and every other pair after), a natural stays lit."""
         s_ns = step_clocks(self.tempo) * CLK_NS
+        t_ns = TICK * CLK_NS
         for k in range(steps):
             note, noct = tone(self.root, self.oct, CHORDS[chord][k % 4])
-            await self.wait_until(t0 + k * s_ns + 0.1 * s_ns)
+            base = t0 + k * s_ns
+            await self.wait_until(base + 0.1 * t_ns)
             hp = await self.pitch()
             assert hp == half_period(note, noct), (
                 f"step {k} chord {chord} root {name(self.root, self.oct)}: "
                 f"half period {hp}, want {half_period(note, noct)} ({name(note, noct)})"
+            )
+            await self.wait_until(base + 1.5 * t_ns)
+            assert self.seg() == seg_of(note), (
+                f"step {k}: display {self.seg():07b}, want {NAMES[note]}"
+            )
+            await self.wait_until(base + 2.5 * t_ns)
+            want = 0 if SHARP[note] else seg_of(note)
+            assert self.seg() == want, (
+                f"step {k} ticks 2-3: display {self.seg():07b}, want {want:07b}"
             )
 
     async def check_step_edge(self, t0, tempo, chord=0):
@@ -205,13 +235,12 @@ class Bench:
 
 @cocotb.test()
 async def test_reset_state(dut):
-    """After reset: C4 major (C4 E4 G4 C5) at tempo 4 (3.7 notes/s); the
-    display pins stay low."""
+    """After reset: C4 major (C4 E4 G4 C5) at tempo 4 (3.7 notes/s), 'C' on
+    the display."""
     b = Bench(dut)
     t0 = await b.start(chord=0)
-    assert int(dut.uo_out.value) & 0x7F == 0
+    assert b.seg() == SEG["C"]
     await b.check_pattern(t0, 0, steps=5)
-    assert int(dut.uo_out.value) & 0x7F == 0
 
 
 @cocotb.test()
@@ -246,6 +275,7 @@ async def test_walk_all_roots(dut):
                 b.root, b.oct = 0, b.oct + 1
         hp = await b.pitch()
         assert hp == half_period(b.root, b.oct), (name(b.root, b.oct), hp)
+        assert b.seg() in (seg_of(b.root), 0), (name(b.root, b.oct), b.seg())
         worst = max(worst, abs(cents(b.root, b.oct, hp)))
     dut._log.info(f"worst pitch error {worst:.2f} cent")
     assert worst < 3.5  # 2.9 cent at 971 kHz; the bench's 1030 ns is 970.87 kHz
