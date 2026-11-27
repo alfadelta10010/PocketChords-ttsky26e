@@ -30,6 +30,15 @@
   "PL_RESIZER_HOLD_SLACK_MARGIN": 0.04,
   "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.03,
 
+  "//": "Design repair: fanout limit 24 (slew and capacitance are the physical limits and stay",
+  "//": "checked), repair to the limits with no extra margin, and no input-port buffers. On this",
+  "//": "tile the defaults spend ~130 um2 on repair buffers; at a 1 us clock the only cost is",
+  "//": "ss-corner slews up to ~0.86 ns against the 0.75 ns target (the cells' limit is 1.5 ns).",
+  "MAX_FANOUT_CONSTRAINT": 24,
+  "DESIGN_REPAIR_MAX_SLEW_PCT": 0,
+  "DESIGN_REPAIR_MAX_CAP_PCT": 0,
+  "DESIGN_REPAIR_BUFFER_INPUT_PORTS": 0,
+
   "//": "One clock-tree cluster and small buffers for ~50 flops in 65 um.",
   "CTS_SINK_CLUSTERING_SIZE": 64,
   "CTS_SINK_CLUSTERING_MAX_DIAMETER": 120,
