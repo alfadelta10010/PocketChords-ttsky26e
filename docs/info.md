@@ -1,20 +1,46 @@
-<!---
-
-This file is used to generate your project datasheet. Please fill in the information below and delete any unused
-sections.
-
-You can also include images in this folder and reference them in the markdown. Each image must be less than
-512 kb in size, and the combined size of all images must be less than 1 MB.
--->
-
 ## How it works
 
-Explain how your project works
+PocketChords is a chord arpeggiator in a micro tile. Two DIP switches pick a chord, and a SNES controller on the Tiny Tapeout Gamepad Pmod picks the root note, the octave and the tempo. The chip plays the chord's notes one after another as a square wave on `uo[7]`.
+
+**Chords** (DIP switches `ui[1:0]`), four notes per pattern:
+
+| ui[1:0] | chord | semitones above the root |
+|---|---|---|
+| 0 | major | 0 4 7 12 |
+| 1 | minor | 0 3 7 12 |
+| 2 | dominant 7th | 0 4 7 10 |
+| 3 | sus4 | 0 5 7 12 |
+
+**Gamepad**
+
+| button | action |
+|---|---|
+| LEFT / RIGHT | Root down / up a semitone. Walks across octaves from C3 to B6 and stops at both ends. |
+| UP / DOWN | Root up / down an octave. Stops at both ends. |
+| R / L (shoulders) | Tempo faster / slower: 8 steps of 1.85, 2.12, 2.47, 2.96, 3.70, 4.94, 7.41 and 14.8 notes per second. |
+
+After reset the root is C4 (middle C) and the tempo is 3.7 notes per second. A D-pad press restarts the pattern on the new root, so you hear it straight away.
+
+Each press acts once. Holding a button does not repeat, and no button acts again until the pad reports all six released. A, B, X, Y, START and SELECT do nothing. If UP and DOWN are down together the report is ignored: a D-pad cannot do that, but an unplugged pad sends all ones.
+
+**Sound.** An 8-bit LFSR counts out half a period of the note and reloads from a 12-entry table. A free-running counter divides the clock by 1, 2, 4, 8 or 16 to set the octave. At 971 kHz every note is within 2.9 cents of equal temperament with A4 = 440 Hz, which is finer than the ear can tell apart. The output is a 50 % square wave from octave 3 (130.8 Hz) up to octave 7 (3951 Hz). The LFSR also reloads from its lock-up state, so the tone cannot stall.
+
+**Gamepad interface.** The Pmod sends a report of 24 bits at 125 kHz: two 12-bit controller fields, with a lone pad sent last. LATCH pulses after the last bit. The serial clock on `ui[5]` clocks an 8-bit shift register directly; this is the SIPO register the protocol is built for, and it holds the D-pad and the shoulder buttons. The main clock domain reads it only while LATCH is high, and the register cannot move then. With one synchroniser and one arming flag, the whole receiver is 10 flip-flops. `src/project.sdc` constrains both clocks, following the Tiny Tapeout FAQ for an auxiliary clock.
+
+**Timing.** Everything scales with the clock. The design expects 971 kHz (`clock_hz`); a different clock shifts every pitch and the tempo together.
+
+The note letters on the 7-segment display were dropped because they did not fit the micro tile. `uo[6:0]` are always 0.
 
 ## How to test
 
-Explain how to use your project
+1. Plug the Gamepad Pmod into the input Pmod header and a SNES controller into either of its ports. With two controllers connected, the one in the second port controls the chip.
+2. Leave DIP switches 5 to 7 (`ui[4..6]`) off, because the Pmod drives those pins. DIP switches 1 and 2 pick the chord.
+3. Plug the TT Audio Pmod into the output Pmod header. Its audio pin is `uo[7]`. A piezo, or a small amplifier with a series resistor, on `uo[7]` also works.
+4. On the demo board, cut the solder jumper from `uo[7]` to the display's decimal point, or the DP glows while sound plays.
+5. Set the project clock to 971 kHz and reset. A C major arpeggio starts immediately.
 
 ## External hardware
 
-List external hardware used in your project (e.g. PMOD, LED display, etc), if any
+- Tiny Tapeout Gamepad Pmod with a SNES-compatible controller, on `ui[4]` (LATCH), `ui[5]` (CLOCK) and `ui[6]` (DATA).
+- TT Audio Pmod, or any amplifier or piezo, on `uo[7]`.
+- The demo board's DIP switches 1 and 2.
