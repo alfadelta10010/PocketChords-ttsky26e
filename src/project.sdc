@@ -3,12 +3,12 @@
 # to one of the GPIOs?"), which is LibreLane's base.sdc extended to two clocks.
 #
 #   clk       the demo board's clock (971 kHz in use; CLOCK_PERIOD here)
-#   pmod_clk  ui_in[5], the Gamepad Pmod's serial clock (125 kHz, 8 us). It
-#             clocks the 8-bit button shift register and nothing else. The
-#             1 us period below is 8x tighter than the Pmod's.
+#   pmod_clk  ui_in[5], the Gamepad Pmod's serial clock (10 us per bit, at
+#             most 100 kHz). It clocks the 8-bit button shift register and
+#             nothing else. The 1 us period below is 10x tighter.
 #
 # The only path between the domains is the shift register read in clk while
-# the Pmod holds LATCH high; the protocol keeps the register still from 6 us
+# the Pmod holds LATCH high; the protocol keeps the register still from 8 us
 # before LATCH until the next report, so the domains are declared
 # asynchronous.
 
@@ -44,10 +44,12 @@ set_input_delay $pmod_input_delay -clock [get_clocks pmod_clk] [get_ports {ui_in
 set_clock_groups -asynchronous -group [get_clocks clk] -group [get_clocks pmod_clk]
 
 set_clock_uncertainty $::env(CLOCK_UNCERTAINTY_CONSTRAINT) [all_clocks]
-# The pmod_clk tree is one small net and its only paths are the shift
-# register's flop-to-flop hops, which are hold-critical at the ff corner. Its
-# propagated skew is analysed exactly; 0.1 ns of extra hold margin (not the
-# default 0.25) keeps one delay cell per hop out of a full tile.
+# The pmod_clk tree (a root and two leaf buffers after CTS) drives only the
+# shift register, whose flop-to-flop hops are hold-critical at the ff corner.
+# Their skew is propagated and analysed; 0.1 ns of extra hold margin (not the
+# default 0.25) keeps one delay cell per hop out of a full tile. In the
+# verified run the worst hop had +0.08 ns at min_ff on top of the 0.1 ns,
+# 0.18 ns of real margin (clock-to-Q 0.175 ns against 0.021 ns leaf skew).
 set_clock_uncertainty -hold 0.1 [get_clocks pmod_clk]
 set_clock_transition $::env(CLOCK_TRANSITION_CONSTRAINT) [all_clocks]
 

@@ -42,8 +42,9 @@ module tt_um_alfadelta10010_pocketchords (
   // ---------------------------------------------------------------------------
   // Gamepad Pmod receiver (github.com/psychogenic/gamepad-pmod). The Pmod
   // shifts 12 bits per controller, B first: B Y SELECT START UP DOWN LEFT
-  // RIGHT A X L R (1 = pressed), at 125 kHz, with DATA set 2 us before each
-  // rising CLOCK edge and held 6 us after it, then pulses LATCH for 10 us.
+  // RIGHT A X L R (1 = pressed), 10 us per bit (at most 100 kHz): DATA is
+  // set 2 us before each rising CLOCK edge and held 8 us after it. Then the
+  // Pmod pulses LATCH for 10 us.
   // A single pad is sent last, so the last 8 bits shifted hold UP..R: the
   // D-pad and the L/R shoulders, the only buttons used.
   // ---------------------------------------------------------------------------
@@ -54,7 +55,7 @@ module tt_um_alfadelta10010_pocketchords (
   // the protocol intends). See src/project.sdc for its timing.
   always @(posedge ui_in[5]) gsh <= {gsh[6:0], ui_in[6]};
 
-  // LATCH, synchronised. gsh does not move from ~6 us before LATCH rises
+  // LATCH, synchronised. gsh does not move from 8 us before LATCH rises
   // until the next report (>= 1.6 ms later), so it is read while plat_s.
   always @(posedge clk) plat_s <= ui_in[4];
 
