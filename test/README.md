@@ -32,6 +32,18 @@ make -B FST=
 
 This will generate `tb.vcd` instead of `tb.fst`.
 
+## Adversarial suite
+
+`test_adv.py` is a longer, spec-derived suite (20 tests, about 30 minutes on RTL). CI runs only
+`test.py`; run the adversarial suite on demand:
+
+```sh
+make -B COCOTB_TEST_MODULES=test_adv
+make -B COCOTB_TEST_MODULES=test_adv GATES=yes ADV_ONLY='adv_0[01689]_|adv_1'
+```
+
+`ADV_ONLY=<regex>` selects tests by name and `ADV_SEED=<n>` reseeds the random ones.
+
 ## How to view the waveform file
 
 Using GTKWave
