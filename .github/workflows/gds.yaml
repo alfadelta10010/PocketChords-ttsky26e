@@ -45,3 +45,98 @@ jobs:
       id-token: write   # to verify the deployment originates from an appropriate source
     steps:
       - uses: TinyTapeout/tt-gds-action/viewer@ttsky26e
+
+  # test/test_adv.py on the gate-level netlist. The steps are those of the gl_test action
+  # above; the action can't be reused here because its artifact name would clash between
+  # the groups. Groups as in test.yaml.
+  gl_test_adv:
+    needs: gds
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - group: pitch-oct3
+            tests: 'adv_02_pitch_exhaustive_oct3'
+          - group: pitch-oct4-5
+            tests: 'adv_02_pitch_exhaustive_oct[45]'
+          - group: pitch-oct6-tempo-mid
+            tests: 'adv_02_pitch_exhaustive_oct6|adv_03_tempo_steps_mid'
+          - group: tempo-fast-change
+            tests: 'adv_03_tempo_steps_fast|adv_04_'
+          - group: tempo-slowest-restart
+            tests: 'adv_03_tempo_steps_slowest|adv_05_'
+          - group: inputs-idle-buttons
+            tests: 'adv_0[678]_'
+          - group: protocol-reset
+            tests: 'adv_0[019]_|adv_1'
+    steps:
+      - name: checkout repo
+        uses: actions/checkout@v6
+        with:
+          submodules: recursive
+
+      - name: Download GDS artifact
+        uses: actions/download-artifact@v7
+        with:
+          name: tt_submission
+
+      - name: Set up environment variables
+        working-directory: tt_submission
+        shell: bash
+        run: |
+          cat << __EOF >> $GITHUB_ENV
+          PDK=$(jq -r '.PDK' pdk.json)
+          PDK_ROOT=/home/runner/pdk
+          PDK_VERSION=$(jq -r '.PDK_VERSION' pdk.json)
+          __EOF
+
+      - name: Install ${{ env.PDK }} PDK
+        uses: TinyTapeout/ciel-action@v1
+        with:
+          pdk_name: ${{ env.PDK }}
+          pdk_version: ${{ env.PDK_VERSION }}
+          pdk_root: ${{ env.PDK_ROOT }}
+
+      - name: Setup python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+
+      - name: Install Python packages
+        shell: bash
+        run: pip install -r test/requirements.txt
+
+      - name: Install iverilog
+        shell: bash
+        run: |
+          wget https://github.com/TinyTapeout/iverilog/releases/download/v13.0/iverilog_13.0-1_amd64.deb
+          sudo apt-get update -y
+          sudo apt-get install -y ./iverilog_13.0-1_amd64.deb
+
+      - name: Run adversarial tests
+        shell: bash
+        env:
+          COCOTB_TEST_MODULES: test_adv
+          ADV_ONLY: ${{ matrix.tests }}
+        run: |
+          cp tt_submission/*.v test/gate_level_netlist.v
+          cd test
+          make clean
+          GATES=yes make
+          python -m cocotb_tools.check_results results.xml
+
+      - name: Test Summary
+        if: always()
+        uses: test-summary/action@v2.6
+        with:
+          paths: test/results.xml
+
+      - name: Upload waveform and test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gl-test-adv-results-${{ matrix.group }}
+          path: |
+            test/tb.fst
+            test/results.xml
