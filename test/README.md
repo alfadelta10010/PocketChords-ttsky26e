@@ -34,15 +34,17 @@ This will generate `tb.vcd` instead of `tb.fst`.
 
 ## Adversarial suite
 
-`test_adv.py` is a longer, spec-derived suite (20 tests, about 30 minutes on RTL). CI runs only
-`test.py`; run the adversarial suite on demand:
+`test_adv.py` is a longer, spec-derived suite (20 tests, about 30 minutes on RTL). CI runs it on
+RTL (`test` workflow) and on the gate-level netlist (`gds` workflow), split into seven groups that
+run side by side. To run it locally:
 
 ```sh
 make -B COCOTB_TEST_MODULES=test_adv
-make -B COCOTB_TEST_MODULES=test_adv GATES=yes ADV_ONLY='adv_0[01689]_|adv_1'
+make -B COCOTB_TEST_MODULES=test_adv GATES=yes
 ```
 
-`ADV_ONLY=<regex>` selects tests by name and `ADV_SEED=<n>` reseeds the random ones.
+`ADV_ONLY=<regex>` selects tests by name (the CI groups are listed in `.github/workflows/test.yaml`)
+and `ADV_SEED=<n>` reseeds the random ones.
 
 ## How to view the waveform file
 
