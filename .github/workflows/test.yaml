@@ -46,3 +46,69 @@ jobs:
             test/tb.fst
             test/results.xml
             test/output/*
+
+  # test/test_adv.py, the adversarial suite: about 30 minutes in one run, so it is split
+  # into groups of about 5 s of chip time that run side by side. ADV_ONLY selects by name.
+  test_adv:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - group: pitch-oct3
+            tests: 'adv_02_pitch_exhaustive_oct3'
+          - group: pitch-oct4-5
+            tests: 'adv_02_pitch_exhaustive_oct[45]'
+          - group: pitch-oct6-tempo-mid
+            tests: 'adv_02_pitch_exhaustive_oct6|adv_03_tempo_steps_mid'
+          - group: tempo-fast-change
+            tests: 'adv_03_tempo_steps_fast|adv_04_'
+          - group: tempo-slowest-restart
+            tests: 'adv_03_tempo_steps_slowest|adv_05_'
+          - group: inputs-idle-buttons
+            tests: 'adv_0[678]_'
+          - group: protocol-reset
+            tests: 'adv_0[019]_|adv_1'
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v6
+        with:
+          submodules: recursive
+
+      - name: Install iverilog
+        shell: bash
+        run: sudo apt-get update && sudo apt-get install -y iverilog
+
+      - name: Setup python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+
+      - name: Install Python packages
+        shell: bash
+        run: pip install -r test/requirements.txt
+
+      - name: Run adversarial tests
+        env:
+          COCOTB_TEST_MODULES: test_adv
+          ADV_ONLY: ${{ matrix.tests }}
+        run: |
+          cd test
+          make clean
+          make
+          python -m cocotb_tools.check_results results.xml
+
+      - name: Test Summary
+        uses: test-summary/action@v2.4
+        with:
+          paths: "test/results.xml"
+        if: always()
+
+      - name: upload waveform and test results
+        if: success() || failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-adv-results-${{ matrix.group }}
+          path: |
+            test/tb.fst
+            test/results.xml
