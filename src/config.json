@@ -13,8 +13,9 @@
 
   "//": "PL_TARGET_DENSITY_PCT - You can increase this if Global Placement fails with error GPL-0302.",
   "//": "Users have reported that values up to 80 worked well for them.",
-  "//": "Micro tile: 2999 um2 of core, of which taps and row ends take 175. Settings below follow",
-  "//": "github.com/kdp1965/ttsky26e-um-pettit-micro (routed clean at 85% utilization).",
+  "//": "Micro tile: 2999 um2 of core, of which taps and row ends take 175. The density, the cell list,",
+  "//": "the hold margins and the clock-tree settings follow github.com/kdp1965/ttsky26e-um-pettit-micro",
+  "//": "(routed clean at 85% utilization); the design-repair settings and the second clock are this design's.",
   "PL_TARGET_DENSITY_PCT": 88,
 
   "//": "The PDK's no_synth list bans every drive-strength-1 gate and dfxtp_1; this copy (open_pdks 8afc834)",
