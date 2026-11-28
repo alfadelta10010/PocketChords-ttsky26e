@@ -9,7 +9,8 @@ D-pad) and the tempo (L/R shoulders), and the chip plays the chord tones as a sq
 
 - [Datasheet / how to use](docs/info.md)
 - RTL: [src/project.v](src/project.v), constraints: [src/project.sdc](src/project.sdc)
-- Tests: [test/test.py](test/test.py) (cocotb, RTL and gate level)
+- Tests (cocotb, RTL and gate level, all run in CI): [test/test.py](test/test.py), and the
+  adversarial suite [test/test_adv.py](test/test_adv.py); how to run them: [test/README.md](test/README.md)
 
 ## What is Tiny Tapeout?
 
