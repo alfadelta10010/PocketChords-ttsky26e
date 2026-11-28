@@ -2,7 +2,7 @@
 project:
   title:        "PocketChords: SNES chord arpeggiator"      # Project title
   author:       "Abhiram Dasika"      # Your name
-  discord:      ""      # Your discord username, for communication and automatically assigning you a Tapeout role (optional)
+  discord:      "alfadelta10010"      # Your discord username, for communication and automatically assigning you a Tapeout role (optional)
   description:  "Chord arpeggiator: DIPs pick the chord, a SNES pad picks root, octave and tempo; square-wave audio, note letter on the 7-segment"      # One line description of what your project does
   language:     "Verilog" # other examples include SystemVerilog, Amaranth, VHDL, etc
   clock_hz:     971000  # Clock frequency in Hz (or 0 if not applicable)
